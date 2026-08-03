@@ -16,4 +16,7 @@ public class Accommodation : IBaseEntity
 
     // Foreign Key
     public required Guid DestinationId { get; set; }
+
+    // Navigation properties
+    public Attachment? Attachment { get; set; }
 }

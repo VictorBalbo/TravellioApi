@@ -25,14 +25,16 @@ public class ActivityQuery(AppDbContext context, IPlaceService placeService) : I
                 ScheduledAt = a.ScheduledAt,
                 TicketRequired = a.TicketRequired,
                 TicketPurchased = a.TicketPurchased,
-                Price = a.Price == null ? null : new PriceDto(a.Price.Value, a.Price.Currency),
+                Price = a.Price == null ? null : a.Price.ToDto(),
                 Website = a.Website,
                 Notes = a.Notes,
+                Attachment = a.Attachment == null ? null : a.Attachment.ToDto(),
             })
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<ActivityDto?> GetByIdAsync(Guid destinationId, Guid id, bool enrichPlaces, CancellationToken cancellationToken)
+    public async Task<ActivityDto?> GetByIdAsync(Guid destinationId, Guid id, bool enrichPlaces,
+        CancellationToken cancellationToken)
     {
         var activity = await _dbSet
             .AsNoTracking()
@@ -47,9 +49,10 @@ public class ActivityQuery(AppDbContext context, IPlaceService placeService) : I
                 ScheduledAt = a.ScheduledAt,
                 TicketRequired = a.TicketRequired,
                 TicketPurchased = a.TicketPurchased,
-                Price = a.Price == null ? null : new PriceDto(a.Price.Value, a.Price.Currency),
+                Price = a.Price == null ? null : a.Price.ToDto(),
                 Website = a.Website,
                 Notes = a.Notes,
+                Attachment = a.Attachment == null ? null : a.Attachment.ToDto(),
             })
             .FirstOrDefaultAsync(cancellationToken);
 

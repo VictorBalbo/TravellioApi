@@ -17,6 +17,7 @@ public class AccommodationDto
     public PriceDto? Price { get; init; }
     public Guid? DestinationId { get; init; }
     public Place? Place { get; set; }
+    public AttachmentDto? Attachment { get; set; }
 }
 
 public static class AccommodationMapper
@@ -36,6 +37,7 @@ public static class AccommodationMapper
             Website = dto.Website,
             Notes = dto.Notes,
             Price = dto.Price?.ToEntity(),
+            Attachment = dto.Attachment?.ToAccommodationEntity(dto.Id ?? Guid.Empty),
             DestinationId = destinationId,
         };
     }
@@ -60,6 +62,7 @@ public static class AccommodationMapper
             Website = entity.Website,
             Notes = entity.Notes,
             Price = entity.Price?.ToDto(),
+            Attachment = entity.Attachment?.ToDto(),
             DestinationId = entity.DestinationId,
         };
     }

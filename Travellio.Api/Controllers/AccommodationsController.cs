@@ -47,6 +47,24 @@ public class AccommodationsController(
             new { tripId, destinationId, id = accommodationDto.Id }, accommodationDto);
     }
 
+    // POST: Api/Trips/{tripId}/Destinations/{destinationId}/Accommodations/{id}/Attachment
+    [HttpPost("{id:guid}/Attachment")]
+    public async Task<ActionResult<AttachmentDto>> PostAttachment(Guid tripId, Guid destinationId, Guid id,
+        AttachmentDto attachment, CancellationToken cancellationToken)
+    {
+        var attachmentDto = await accommodationService.SetAttachmentAsync(id, attachment, cancellationToken);
+        return Ok(attachmentDto);
+    }
+
+    // DELETE: Api/Trips/{tripId}/Destinations/{destinationId}/Accommodations/{id}/Attachment
+    [HttpDelete("{id:guid}/Attachment")]
+    public async Task<ActionResult> DeleteAttachment(Guid tripId, Guid destinationId, Guid id,
+        CancellationToken cancellationToken)
+    {
+        var deleted = await accommodationService.DeleteAttachmentAsync(id, cancellationToken);
+        return deleted ? NoContent() : NotFound();
+    }
+
     // DELETE: Api/Trips/{tripId}/Destinations/{destinationId}/Accommodations/{id}
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> DeleteAccommodation(Guid tripId, Guid destinationId, Guid id,

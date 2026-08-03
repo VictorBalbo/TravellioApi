@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Accommodation> Accommodations { get; set; }
     public DbSet<Activity> Activities { get; set; }
     public DbSet<Leg> Legs { get; set; }
+    public DbSet<Attachment> Attachments { get; set; }
 
     public DbSet<Airport> Airports { get; set; }
 

@@ -18,7 +18,7 @@ public class TransportationQuery(AppDbContext context, IPlaceService placeServic
             .Select(tr => new TransportationDto
             {
                 Id = tr.Id,
-                Price = tr.Price == null ? null : new PriceDto(tr.Price.Value, tr.Price.Currency),
+                Price = tr.Price == null ? null : tr.Price.ToDto(),
                 ArrivalDestinationId = tr.ArrivalDestinationId,
                 DepartureDestinationId = tr.DepartureDestinationId,
                 Legs = tr.Legs.Select(l => new LegDto
@@ -35,12 +35,15 @@ public class TransportationQuery(AppDbContext context, IPlaceService placeServic
                     Type = l.Type,
                     DepartureTime = l.DepartureTime,
                     ArrivalTime = l.ArrivalTime,
-                    Price = l.Price == null ? null : new PriceDto(l.Price.Value, l.Price.Currency),
+                    Price = l.Price == null ? null : l.Price.ToDto(),
                     Company = l.Company,
                     ServiceNumber = l.ServiceNumber,
                     Reservation = l.Reservation,
                     Seat = l.Seat,
                 }).ToList(),
+                Attachment = tr.Attachment == null
+                    ? null
+                    : tr.Attachment.ToDto(),
             })
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
@@ -55,7 +58,7 @@ public class TransportationQuery(AppDbContext context, IPlaceService placeServic
             .Select(tr => new TransportationDto
             {
                 Id = tr.Id,
-                Price = tr.Price == null ? null : new PriceDto(tr.Price.Value, tr.Price.Currency),
+                Price = tr.Price == null ? null : tr.Price.ToDto(),
                 ArrivalDestinationId = tr.ArrivalDestinationId,
                 DepartureDestinationId = tr.DepartureDestinationId,
                 Legs = tr.Legs.Select(l => new LegDto
@@ -72,7 +75,7 @@ public class TransportationQuery(AppDbContext context, IPlaceService placeServic
                     Type = l.Type,
                     DepartureTime = l.DepartureTime,
                     ArrivalTime = l.ArrivalTime,
-                    Price = l.Price == null ? null : new PriceDto(l.Price.Value, l.Price.Currency),
+                    Price = l.Price == null ? null : l.Price.ToDto(),
                     Company = l.Company,
                     ServiceNumber = l.ServiceNumber,
                     Reservation = l.Reservation,
@@ -104,6 +107,9 @@ public class TransportationQuery(AppDbContext context, IPlaceService placeServic
                         Notes = tr.Departure.Notes,
                         ImageUrl = tr.Departure.ImageUrl,
                     },
+                Attachment = tr.Attachment == null
+                    ? null
+                    : tr.Attachment.ToDto(),
             })
             .AsSplitQuery()
             .FirstOrDefaultAsync(cancellationToken);

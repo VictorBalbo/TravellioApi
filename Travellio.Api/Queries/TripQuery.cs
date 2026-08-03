@@ -82,6 +82,7 @@ public class TripQuery(AppDbContext context, IPlaceService placeService) : ITrip
                         Website = a.Website,
                         Notes = a.Notes,
                         Price = a.Price == null ? null : new PriceDto(a.Price.Value, a.Price.Currency),
+                        Attachment = a.Attachment == null ? null : a.Attachment.ToDto(), 
                         DestinationId = a.DestinationId,
                     }).ToList(),
                     TripId = d.TripId

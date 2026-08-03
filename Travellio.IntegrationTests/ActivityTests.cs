@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Travellio.Domain.DTOs;
 using Travellio.Domain.Entities;
@@ -313,6 +314,142 @@ public class ActivityTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsy
         var saved = await db.Activities.FindAsync(new object?[] { activity.Id }, TestContext.Current.CancellationToken);
         Assert.Equal(99, saved!.Price!.Value);
         Assert.Equal("USD", saved.Price.Currency);
+    }
+
+    // POST /Api/Trips/{tripId}/Destinations/{destinationId}/Activities/{id}/Attachment
+
+    [Fact]
+    public async Task PostAttachment_WhenNoneExists_CreatesAttachment()
+    {
+        // Arrange
+        var trip = NewTrip();
+        var destination = NewDestination(trip.Id);
+        var activity = NewActivity(destination.Id);
+        await SeedAsync(trip, destination, activity);
+
+        var dto = new AttachmentDto(Guid.Empty, "https://example.com/ticket.pdf", "ticket.pdf", "application/pdf");
+
+        // Act
+        var response = await _client.PostAsJsonAsync($"{BaseUrl(trip.Id, destination.Id)}/{activity.Id}/Attachment",
+            dto, cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var created = await response.Content.ReadFromJsonAsync<AttachmentDto>(JsonOptions,
+            cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal("https://example.com/ticket.pdf", created!.Url);
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var saved = await db.Set<Attachment>()
+            .SingleAsync(a => a.ActivityId == activity.Id, TestContext.Current.CancellationToken);
+        Assert.Equal("ticket.pdf", saved.FileName);
+    }
+
+    [Fact]
+    public async Task PostAttachment_WhenOneExists_UpdatesInPlace()
+    {
+        // Arrange
+        var trip = NewTrip();
+        var destination = NewDestination(trip.Id);
+        var activity = NewActivity(destination.Id);
+        await SeedAsync(trip, destination, activity);
+
+        var url = $"{BaseUrl(trip.Id, destination.Id)}/{activity.Id}/Attachment";
+        await _client.PostAsJsonAsync(url,
+            new AttachmentDto(Guid.Empty, "https://example.com/original.pdf", "original.pdf", "application/pdf"),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        // Act
+        var response = await _client.PostAsJsonAsync(url,
+            new AttachmentDto(Guid.Empty, "https://example.com/updated.pdf", "updated.pdf", "application/pdf"),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var attachments = await db.Set<Attachment>()
+            .Where(a => a.ActivityId == activity.Id)
+            .ToListAsync(TestContext.Current.CancellationToken);
+        Assert.Single(attachments);
+        Assert.Equal("updated.pdf", attachments[0].FileName);
+    }
+
+    [Fact]
+    public async Task GetById_WhenAttachmentExists_ReturnsAttachment()
+    {
+        // Arrange
+        var trip = NewTrip();
+        var destination = NewDestination(trip.Id);
+        var activity = NewActivity(destination.Id);
+        var attachment = new Attachment
+        {
+            Id = Guid.CreateVersion7(),
+            Url = "https://example.com/ticket.pdf",
+            FileName = "ticket.pdf",
+            ContentType = "application/pdf",
+            ActivityId = activity.Id,
+        };
+        await SeedAsync(trip, destination, activity, attachment);
+
+        // Act
+        var response = await _client.GetAsync($"{BaseUrl(trip.Id, destination.Id)}/{activity.Id}",
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var dto = await response.Content.ReadFromJsonAsync<ActivityDto>(JsonOptions,
+            cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal("ticket.pdf", dto!.Attachment?.FileName);
+    }
+
+    // DELETE /Api/Trips/{tripId}/Destinations/{destinationId}/Activities/{id}/Attachment
+
+    [Fact]
+    public async Task DeleteAttachment_WhenNotFound_Returns404()
+    {
+        // Arrange
+        var trip = NewTrip();
+        var destination = NewDestination(trip.Id);
+        var activity = NewActivity(destination.Id);
+        await SeedAsync(trip, destination, activity);
+
+        // Act
+        var response = await _client.DeleteAsync($"{BaseUrl(trip.Id, destination.Id)}/{activity.Id}/Attachment",
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task DeleteAttachment_WhenExists_RemovesFromDatabase()
+    {
+        // Arrange
+        var trip = NewTrip();
+        var destination = NewDestination(trip.Id);
+        var activity = NewActivity(destination.Id);
+        var attachment = new Attachment
+        {
+            Id = Guid.CreateVersion7(),
+            Url = "https://example.com/ticket.pdf",
+            FileName = "ticket.pdf",
+            ContentType = "application/pdf",
+            ActivityId = activity.Id,
+        };
+        await SeedAsync(trip, destination, activity, attachment);
+
+        // Act
+        var response = await _client.DeleteAsync($"{BaseUrl(trip.Id, destination.Id)}/{activity.Id}/Attachment",
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.False(await db.Set<Attachment>()
+            .AnyAsync(a => a.ActivityId == activity.Id, TestContext.Current.CancellationToken));
     }
 
     // DELETE /Api/Trips/{tripId}/Destinations/{destinationId}/Activities/{id}

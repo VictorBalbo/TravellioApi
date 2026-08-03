@@ -45,4 +45,33 @@ public class TransportationRepository(AppDbContext context)
 
         await Context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<Attachment> SetAttachmentAsync(Attachment attachment, CancellationToken cancellationToken)
+    {
+        var existing = await Context.Set<Attachment>()
+            .FirstOrDefaultAsync(a => a.TransportationId == attachment.TransportationId, cancellationToken);
+
+        if (existing is null)
+        {
+            await Context.Set<Attachment>().AddAsync(attachment, cancellationToken);
+            existing = attachment;
+        }
+        else
+        {
+            existing.Url = attachment.Url;
+            existing.FileName = attachment.FileName;
+            existing.ContentType = attachment.ContentType;
+        }
+
+        await Context.SaveChangesAsync(cancellationToken);
+        return existing;
+    }
+
+    public async Task<bool> DeleteAttachmentAsync(Guid transportationId, CancellationToken cancellationToken)
+    {
+        var deleted = await Context.Set<Attachment>()
+            .Where(a => a.TransportationId == transportationId)
+            .ExecuteDeleteAsync(cancellationToken);
+        return deleted > 0;
+    }
 }

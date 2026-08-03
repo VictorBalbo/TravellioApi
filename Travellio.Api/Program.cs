@@ -41,7 +41,7 @@ builder.Services.AddScoped<IDestinationService, DestinationService>();
 builder.Services.AddScoped<ITransportationService, TransportationService>();
 builder.Services.AddScoped<IActivityService, ActivityService>();
 builder.Services.AddScoped<IAccommodationService, AccommodationService>();
-builder.Services.AddScoped<IImageStorageService, ImageStorageService>();
+builder.Services.AddScoped<IAttachmentStorageService, AttachmentStorageService>();
 
 // Add Controllers
 builder.Services.AddControllers()

@@ -4,16 +4,17 @@ using Travellio.Domain.DTOs;
 
 namespace Travellio.Api.Services;
 
-public class ImageStorageService(IAmazonS3 s3Client, IConfiguration configuration)
-    : IImageStorageService
+public class AttachmentStorageService(IAmazonS3 s3Client, IConfiguration configuration)
+    : IAttachmentStorageService
 {
-    public async Task<UploadedImage> UploadImageAsync(IFormFile file, CancellationToken cancellationToken)
+    public async Task<UploadedImage> UploadFileAsync(IFormFile file, CancellationToken cancellationToken)
     {
         var bucketName = configuration["R2:BucketName"];
         var publicUrl = configuration["R2:PublicUrl"];
 
-        var extension = ImageContentTypes.Extensions[file.ContentType];
-        var key = $"images/{Guid.CreateVersion7()}{extension}";
+        var extension = AttachmentContentTypes.Extensions[file.ContentType];
+        var fileType = file.ContentType.StartsWith("image/") ? "images" : "files";
+        var key = $"{fileType}/{Guid.CreateVersion7()}{extension}";
 
         await using var stream = file.OpenReadStream();
         var request = new PutObjectRequest
@@ -33,7 +34,7 @@ public class ImageStorageService(IAmazonS3 s3Client, IConfiguration configuratio
     }
 }
 
-public static class ImageContentTypes
+public static class AttachmentContentTypes
 {
     public static readonly IReadOnlyDictionary<string, string> Extensions = new Dictionary<string, string>(
         StringComparer.OrdinalIgnoreCase)
@@ -42,6 +43,7 @@ public static class ImageContentTypes
         ["image/png"] = ".png",
         ["image/webp"] = ".webp",
         ["image/gif"] = ".gif",
+        ["application/pdf"] = ".pdf",
     };
 
     public const long MaxFileSizeBytes = 10 * 1024 * 1024;

@@ -10,7 +10,8 @@ public class AccommodationQuery(AppDbContext context, IPlaceService placeService
 {
     private readonly DbSet<Accommodation> _dbSet = context.Set<Accommodation>();
 
-    public async Task<ICollection<AccommodationDto>> GetAllAsync(Guid destinationId, CancellationToken cancellationToken)
+    public async Task<ICollection<AccommodationDto>> GetAllAsync(Guid destinationId,
+        CancellationToken cancellationToken)
     {
         return await _dbSet
             .AsNoTracking()
@@ -27,12 +28,14 @@ public class AccommodationQuery(AppDbContext context, IPlaceService placeService
                 ImageUrl = a.ImageUrl,
                 Website = a.Website,
                 Notes = a.Notes,
-                Price = a.Price == null ? null : new PriceDto(a.Price.Value, a.Price.Currency),
+                Price = a.Price == null ? null : a.Price.ToDto(),
+                Attachment = a.Attachment == null ? null : a.Attachment.ToDto(),
             })
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<AccommodationDto?> GetByIdAsync(Guid destinationId, Guid id, bool enrichPlaces, CancellationToken cancellationToken)
+    public async Task<AccommodationDto?> GetByIdAsync(Guid destinationId, Guid id, bool enrichPlaces,
+        CancellationToken cancellationToken)
     {
         var accommodation = await _dbSet
             .AsNoTracking()
@@ -49,7 +52,8 @@ public class AccommodationQuery(AppDbContext context, IPlaceService placeService
                 ImageUrl = a.ImageUrl,
                 Website = a.Website,
                 Notes = a.Notes,
-                Price = a.Price == null ? null : new PriceDto(a.Price.Value, a.Price.Currency),
+                Price = a.Price == null ? null : a.Price.ToDto(),
+                Attachment = a.Attachment == null ? null : a.Attachment.ToDto(),
             })
             .FirstOrDefaultAsync(cancellationToken);
 

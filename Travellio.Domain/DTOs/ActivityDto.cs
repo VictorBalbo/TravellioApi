@@ -17,6 +17,7 @@ public class ActivityDto
     public string? Notes { get; init; }
     public Place? Place { get; set; }
     public Guid? DestinationId { get; init; }
+    public AttachmentDto? Attachment { get; set; }
 }
 
 public static class ActivityMapper
@@ -36,6 +37,7 @@ public static class ActivityMapper
             Price = dto.Price?.ToEntity(),
             Website = dto.Website,
             Notes = dto.Notes,
+            Attachment = dto.Attachment?.ToActivityEntity(dto.Id ?? Guid.Empty),
             DestinationId = destinationId,
         };
     }
@@ -60,6 +62,7 @@ public static class ActivityMapper
             Price = entity.Price?.ToDto(),
             Website = entity.Website,
             Notes = entity.Notes,
+            Attachment = entity.Attachment?.ToDto(),
             DestinationId = entity.DestinationId,
         };
     }

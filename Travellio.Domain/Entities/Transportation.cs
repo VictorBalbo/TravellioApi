@@ -14,4 +14,5 @@ public class Transportation : IBaseEntity
     // Navigation properties
     public Destination? Arrival { get; set; }
     public Destination? Departure { get; set; }
+    public Attachment? Attachment { get; set; }
 }

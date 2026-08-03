@@ -179,6 +179,63 @@ namespace Travellio.Infrastructure.Migrations
                     b.ToTable("airports", (string)null);
                 });
 
+            modelBuilder.Entity("Travellio.Domain.Entities.Attachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AccommodationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("accommodation_id");
+
+                    b.Property<Guid?>("ActivityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("activity_id");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("file_name");
+
+                    b.Property<Guid?>("TransportationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transportation_id");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id")
+                        .HasName("pk_attachments");
+
+                    b.HasIndex("AccommodationId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_attachments_accommodation_id");
+
+                    b.HasIndex("ActivityId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_attachments_activity_id");
+
+                    b.HasIndex("TransportationId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_attachments_transportation_id");
+
+                    b.ToTable("attachments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_attachment_exactly_one_owner", "(accommodation_id IS NOT NULL)::int + (transportation_id IS NOT NULL)::int + (activity_id IS NOT NULL)::int = 1");
+                        });
+                });
+
             modelBuilder.Entity("Travellio.Domain.Entities.Destination", b =>
                 {
                     b.Property<Guid>("Id")
@@ -526,6 +583,27 @@ namespace Travellio.Infrastructure.Migrations
                     b.Navigation("Price");
                 });
 
+            modelBuilder.Entity("Travellio.Domain.Entities.Attachment", b =>
+                {
+                    b.HasOne("Travellio.Domain.Entities.Accommodation", null)
+                        .WithOne("Attachment")
+                        .HasForeignKey("Travellio.Domain.Entities.Attachment", "AccommodationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_attachments_accommodations_accommodation_id");
+
+                    b.HasOne("Travellio.Domain.Entities.Activity", null)
+                        .WithOne("Attachment")
+                        .HasForeignKey("Travellio.Domain.Entities.Attachment", "ActivityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_attachments_activities_activity_id");
+
+                    b.HasOne("Travellio.Domain.Entities.Transportation", null)
+                        .WithOne("Attachment")
+                        .HasForeignKey("Travellio.Domain.Entities.Attachment", "TransportationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_attachments_transportations_transportation_id");
+                });
+
             modelBuilder.Entity("Travellio.Domain.Entities.Destination", b =>
                 {
                     b.HasOne("Travellio.Domain.Entities.Trip", null)
@@ -712,6 +790,16 @@ namespace Travellio.Infrastructure.Migrations
                     b.Navigation("Price");
                 });
 
+            modelBuilder.Entity("Travellio.Domain.Entities.Accommodation", b =>
+                {
+                    b.Navigation("Attachment");
+                });
+
+            modelBuilder.Entity("Travellio.Domain.Entities.Activity", b =>
+                {
+                    b.Navigation("Attachment");
+                });
+
             modelBuilder.Entity("Travellio.Domain.Entities.Destination", b =>
                 {
                     b.Navigation("Accommodations");
@@ -721,6 +809,8 @@ namespace Travellio.Infrastructure.Migrations
 
             modelBuilder.Entity("Travellio.Domain.Entities.Transportation", b =>
                 {
+                    b.Navigation("Attachment");
+
                     b.Navigation("Legs");
                 });
 

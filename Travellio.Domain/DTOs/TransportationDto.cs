@@ -14,6 +14,7 @@ public class TransportationDto
     public DestinationDto? Arrival { get; init; }
     public DestinationDto? Departure { get; init; }
     public Guid? TripId { get; init; }
+    public AttachmentDto? Attachment { get; set; }
 }
 
 public static class TransportationMapper
@@ -33,6 +34,7 @@ public static class TransportationMapper
             Departure = dto.DepartureDestinationId.HasValue
                 ? dto.Departure?.ToEntity(dto.DepartureDestinationId.Value)
                 : null,
+            Attachment = dto.Attachment?.ToTransportationEntity(dto.Id ?? Guid.Empty),
             TripId = tripId,
         };
     }
@@ -54,6 +56,7 @@ public static class TransportationMapper
             DepartureDestinationId = entity.DepartureDestinationId,
             Arrival = entity.Arrival?.ToDto(),
             Departure = entity.Departure?.ToDto(),
+            Attachment = entity.Attachment?.ToDto(),
             TripId = entity.TripId,
         };
     }

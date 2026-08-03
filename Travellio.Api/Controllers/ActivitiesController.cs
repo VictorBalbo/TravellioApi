@@ -43,6 +43,24 @@ public class ActivitiesController(IActivityService activityService, IActivityQue
         return CreatedAtAction(nameof(GetActivity), new { tripId, destinationId, id = activityDto.Id }, activityDto);
     }
 
+    // POST: Api/Trips/{tripId}/Destinations/{destinationId}/Activities/{id}/Attachment
+    [HttpPost("{id:guid}/Attachment")]
+    public async Task<ActionResult<AttachmentDto>> PostAttachment(Guid tripId, Guid destinationId, Guid id,
+        AttachmentDto attachment, CancellationToken cancellationToken)
+    {
+        var attachmentDto = await activityService.SetAttachmentAsync(id, attachment, cancellationToken);
+        return Ok(attachmentDto);
+    }
+
+    // DELETE: Api/Trips/{tripId}/Destinations/{destinationId}/Activities/{id}/Attachment
+    [HttpDelete("{id:guid}/Attachment")]
+    public async Task<ActionResult> DeleteAttachment(Guid tripId, Guid destinationId, Guid id,
+        CancellationToken cancellationToken)
+    {
+        var deleted = await activityService.DeleteAttachmentAsync(id, cancellationToken);
+        return deleted ? NoContent() : NotFound();
+    }
+
     // DELETE: Api/Trips/{tripId}/Destinations/{destinationId}/Activities/{id}
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> DeleteActivity(Guid tripId, Guid destinationId, Guid id,

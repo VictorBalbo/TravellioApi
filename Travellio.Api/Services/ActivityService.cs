@@ -12,6 +12,18 @@ public class ActivityService(IActivityRepository activityRepository) : IActivity
         return activity.ToDto();
     }
 
+    public async Task<AttachmentDto> SetAttachmentAsync(Guid activityId, AttachmentDto dto, CancellationToken cancellationToken)
+    {
+        var attachment = dto.ToActivityEntity(activityId);
+        var saved = await activityRepository.SetAttachmentAsync(attachment, cancellationToken);
+        return saved.ToDto();
+    }
+
+    public async Task<bool> DeleteAttachmentAsync(Guid activityId, CancellationToken cancellationToken)
+    {
+        return await activityRepository.DeleteAttachmentAsync(activityId, cancellationToken);
+    }
+
     public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         return await activityRepository.DeleteAsync(id, cancellationToken);

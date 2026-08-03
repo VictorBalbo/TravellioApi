@@ -45,6 +45,23 @@ public class TransportationsController(
             transportationDto);
     }
 
+    // POST: Api/Trips/{tripId}/Transportations/{id}/Attachment
+    [HttpPost("{id:guid}/Attachment")]
+    public async Task<ActionResult<AttachmentDto>> PostAttachment(Guid tripId, Guid id, AttachmentDto attachment,
+        CancellationToken cancellationToken)
+    {
+        var attachmentDto = await transportationService.SetAttachmentAsync(id, attachment, cancellationToken);
+        return Ok(attachmentDto);
+    }
+
+    // DELETE: Api/Trips/{tripId}/Transportations/{id}/Attachment
+    [HttpDelete("{id:guid}/Attachment")]
+    public async Task<ActionResult> DeleteAttachment(Guid tripId, Guid id, CancellationToken cancellationToken)
+    {
+        var deleted = await transportationService.DeleteAttachmentAsync(id, cancellationToken);
+        return deleted ? NoContent() : NotFound();
+    }
+
     // DELETE: Api/Trips/{tripId}/Transportations/{id}
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> DeleteTransportation(Guid tripId, Guid id, CancellationToken cancellationToken)

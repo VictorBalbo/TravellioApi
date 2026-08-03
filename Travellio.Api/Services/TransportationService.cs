@@ -40,6 +40,18 @@ public class TransportationService(
         return transportation.ToDto();
     }
 
+    public async Task<AttachmentDto> SetAttachmentAsync(Guid transportationId, AttachmentDto dto, CancellationToken cancellationToken)
+    {
+        var attachment = dto.ToTransportationEntity(transportationId);
+        var saved = await transportationRepository.SetAttachmentAsync(attachment, cancellationToken);
+        return saved.ToDto();
+    }
+
+    public async Task<bool> DeleteAttachmentAsync(Guid transportationId, CancellationToken cancellationToken)
+    {
+        return await transportationRepository.DeleteAttachmentAsync(transportationId, cancellationToken);
+    }
+
     public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
         return await transportationRepository.DeleteAsync(id, cancellationToken);
