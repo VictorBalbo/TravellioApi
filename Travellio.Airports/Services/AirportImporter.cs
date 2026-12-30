@@ -2,6 +2,7 @@ using System.Globalization;
 using CsvHelper;
 using CsvHelper.Configuration;
 using CsvHelper.Configuration.Attributes;
+using GeoTimeZone;
 using Microsoft.EntityFrameworkCore;
 using Travellio.Domain.Entities;
 using Travellio.Infrastructure.DbContexts;
@@ -38,6 +39,7 @@ public class AirportImporter(AppDbContext dbContext, ILogger<AirportImporter> lo
                 CountryCode = record.IsoCountry,
                 City = string.IsNullOrWhiteSpace(record.Municipality) ? null : record.Municipality,
                 IataCode = record.IataCode.Trim(),
+                TimeZone = LookupTimeZone(record.LatitudeDeg, record.LongitudeDeg),
             });
         }
 
@@ -49,7 +51,17 @@ public class AirportImporter(AppDbContext dbContext, ILogger<AirportImporter> lo
             .Where(a => !existingCodes.Contains(a.IataCode))
             .ToList();
 
-        if (newAirports.Count == 0)
+        // Backfill airports imported before the time zone column existed.
+        var missingTimeZone = await _dbSet
+            .Where(a => a.TimeZone == null)
+            .ToListAsync(ct);
+
+        foreach (var airport in missingTimeZone)
+        {
+            airport.TimeZone = LookupTimeZone(airport.Lat, airport.Lng);
+        }
+
+        if (newAirports.Count == 0 && missingTimeZone.Count == 0)
         {
             logger.LogInformation("No new airports to import");
             return;
@@ -58,7 +70,21 @@ public class AirportImporter(AppDbContext dbContext, ILogger<AirportImporter> lo
         await _dbSet.AddRangeAsync(newAirports, ct);
         await dbContext.SaveChangesAsync(ct);
 
-        logger.LogInformation("Imported {Count} airports", newAirports.Count);
+        logger.LogInformation("Imported {Count} airports, backfilled time zone for {BackfilledCount}",
+            newAirports.Count, missingTimeZone.Count);
+    }
+
+    private string? LookupTimeZone(decimal lat, decimal lng)
+    {
+        try
+        {
+            return TimeZoneLookup.GetTimeZone((double)lat, (double)lng).Result;
+        }
+        catch (ArgumentException ex)
+        {
+            logger.LogWarning(ex, "Could not resolve time zone for coordinates {Lat}, {Lng}", lat, lng);
+            return null;
+        }
     }
 }
 

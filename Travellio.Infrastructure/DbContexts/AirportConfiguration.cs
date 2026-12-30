@@ -14,5 +14,6 @@ public class AirportConfiguration : IEntityTypeConfiguration<Airport>
         builder.Property(a => a.Name).HasMaxLength(100).IsRequired();
         builder.Property(a => a.CountryCode).HasMaxLength(2).IsRequired();
         builder.Property(a => a.City).HasMaxLength(50);
+        builder.Property(a => a.TimeZone).HasMaxLength(50);
     }
 }

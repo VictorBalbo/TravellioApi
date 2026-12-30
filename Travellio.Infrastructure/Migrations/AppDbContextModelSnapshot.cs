@@ -173,6 +173,11 @@ namespace Travellio.Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
 
+                    b.Property<string>("TimeZone")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("time_zone");
+
                     b.HasKey("IataCode")
                         .HasName("pk_airports");
 

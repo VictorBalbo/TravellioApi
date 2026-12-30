@@ -8,4 +8,5 @@ public class Airport
     public decimal Lng { get; set; }
     public required string CountryCode { get; set; }
     public string? City { get; set; }
+    public string? TimeZone { get; set; }
 }
