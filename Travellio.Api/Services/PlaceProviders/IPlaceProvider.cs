@@ -9,7 +9,11 @@ public interface IPlaceProvider
     /// <summary>Lower values are tried first when falling back between providers.</summary>
     public int Priority { get; }
 
-    Task<Place?> GetPlaceDetailsAsync(string placeId, CancellationToken cancellationToken);
+    /// <param name="sessionToken">
+    /// The autocomplete session token the place was picked from, if any. Providers that bill autocomplete
+    /// by session (Google) use it to close the session; others ignore it.
+    /// </param>
+    Task<Place?> GetPlaceDetailsAsync(string placeId, string? sessionToken, CancellationToken cancellationToken);
 
     Task<IEnumerable<AutoComplete>?> GetAutoCompleteAsync(
         string text,

@@ -180,7 +180,7 @@ Serilog with `UseSerilogRequestLogging`. Each HTTP request log is enriched with 
 - `DELETE /Api/Trips/{tripId}/Destinations/{destinationId}/Accommodations/{id}` — delete accommodation
 
 **Places**
-- `GET /Api/Places/{id}` — fetch a single place via `PlaceService`'s cache → Wanderlog → Google Places fallback chain, caching the result on a miss
+- `GET /Api/Places/{id}` — fetch a single place via `PlaceService`'s cache → Wanderlog → Google Places fallback chain, caching the result on a miss. Optional `?sessionToken=` (the one used in the autocomplete the place was picked from) is forwarded to Google's Place Details to close the autocomplete session, so that session's autocomplete requests aren't billed; cache/Wanderlog ignore it
 - `GET /Api/Places/Autocomplete?text=&lat=&lng=&radius=&language=&sessionToken=` — place autocomplete (sessionToken optional), same fallback chain
 
 **Images**

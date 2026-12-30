@@ -14,7 +14,8 @@ public class WanderlogProvider(HttpClient httpClient, IConfiguration configurati
     public string ProviderName { get; } = nameof(WanderlogProvider);
     public int Priority { get; } = 1;
 
-    public async Task<Place?> GetPlaceDetailsAsync(string placeId, CancellationToken cancellationToken)
+    public async Task<Place?> GetPlaceDetailsAsync(string placeId, string? sessionToken,
+        CancellationToken cancellationToken)
     {
         var placeDetailsUrl = configuration["WanderlogPlaceDetailsUrl"]?.Replace("{placeId}", placeId);
         var placeMetadataUrl = configuration["WanderlogMetadataUrl"]?.Replace("{placeId}", placeId);

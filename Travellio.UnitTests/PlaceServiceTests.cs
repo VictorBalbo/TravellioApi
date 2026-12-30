@@ -45,25 +45,25 @@ public class PlaceServiceTests
     public async Task GetPlaceDetails_CacheHit_ReturnsCachedPlace()
     {
         // Arrange
-        _cache.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns(ValidPlace);
+        _cache.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns(ValidPlace);
 
         // Act
-        var result = await _placeService.GetPlaceDetails("place-1", CancellationToken.None);
+        var result = await _placeService.GetPlaceDetails("place-1", null, CancellationToken.None);
 
         // Assert
         Assert.Equal(ValidPlace, result);
-        await _primary.DidNotReceive().GetPlaceDetailsAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
-        await _secondary.DidNotReceive().GetPlaceDetailsAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await _primary.DidNotReceive().GetPlaceDetailsAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
+        await _secondary.DidNotReceive().GetPlaceDetailsAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task GetPlaceDetails_CacheHit_DoesNotWriteToCache()
     {
         // Arrange
-        _cache.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns(ValidPlace);
+        _cache.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns(ValidPlace);
 
         // Act
-        await _placeService.GetPlaceDetails("place-1", CancellationToken.None);
+        await _placeService.GetPlaceDetails("place-1", null, CancellationToken.None);
 
         // Assert
         await _cache.DidNotReceive().SetPlaceDetailsAsync(Arg.Any<Place>(), Arg.Any<CancellationToken>());
@@ -73,28 +73,28 @@ public class PlaceServiceTests
     public async Task GetPlaceDetails_CacheMiss_PrimaryReturnsValidPlace_StoresAndReturnsPlace()
     {
         // Arrange
-        _cache.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns((Place?)null);
-        _primary.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns(ValidPlace);
+        _cache.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns((Place?)null);
+        _primary.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns(ValidPlace);
 
         // Act
-        var result = await _placeService.GetPlaceDetails("place-1", CancellationToken.None);
+        var result = await _placeService.GetPlaceDetails("place-1", null, CancellationToken.None);
 
         // Assert
         Assert.Equal(ValidPlace, result);
         await _cache.Received(1).SetPlaceDetailsAsync(ValidPlace, Arg.Any<CancellationToken>());
-        await _secondary.DidNotReceive().GetPlaceDetailsAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+        await _secondary.DidNotReceive().GetPlaceDetailsAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task GetPlaceDetails_CacheAndPrimaryMiss_SecondaryReturnsValidPlace_StoresAndReturnsPlace()
     {
         // Arrange
-        _cache.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns((Place?)null);
-        _primary.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns((Place?)null);
-        _secondary.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns(ValidPlace);
+        _cache.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns((Place?)null);
+        _primary.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns((Place?)null);
+        _secondary.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns(ValidPlace);
 
         // Act
-        var result = await _placeService.GetPlaceDetails("place-1", CancellationToken.None);
+        var result = await _placeService.GetPlaceDetails("place-1", null, CancellationToken.None);
 
         // Assert
         Assert.Equal(ValidPlace, result);
@@ -105,13 +105,13 @@ public class PlaceServiceTests
     public async Task GetPlaceDetails_PrimaryThrows_FallsBackToSecondary()
     {
         // Arrange
-        _cache.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns((Place?)null);
-        _primary.GetPlaceDetailsAsync("place-1", CancellationToken.None)
+        _cache.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns((Place?)null);
+        _primary.GetPlaceDetailsAsync("place-1", null, CancellationToken.None)
             .Returns(Task.FromException<Place?>(new HttpRequestException()));
-        _secondary.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns(ValidPlace);
+        _secondary.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns(ValidPlace);
 
         // Act
-        var result = await _placeService.GetPlaceDetails("place-1", CancellationToken.None);
+        var result = await _placeService.GetPlaceDetails("place-1", null, CancellationToken.None);
 
         // Assert
         Assert.Equal(ValidPlace, result);
@@ -123,28 +123,44 @@ public class PlaceServiceTests
         // Arrange: constructed with secondary (priority 2) before primary (priority 1) -
         // the service must sort by Priority rather than trust constructor argument order.
         var placeService = new PlaceService(_cache, [_secondary, _primary], _diagnosticContext, _logger);
-        _cache.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns((Place?)null);
-        _primary.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns(ValidPlace);
-        _secondary.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns(ValidPlace);
+        _cache.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns((Place?)null);
+        _primary.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns(ValidPlace);
+        _secondary.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns(ValidPlace);
 
         // Act
-        await placeService.GetPlaceDetails("place-1", CancellationToken.None);
+        await placeService.GetPlaceDetails("place-1", null, CancellationToken.None);
 
         // Assert
-        await _secondary.DidNotReceive().GetPlaceDetailsAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
-        await _primary.Received(1).GetPlaceDetailsAsync("place-1", CancellationToken.None);
+        await _secondary.DidNotReceive().GetPlaceDetailsAsync(Arg.Any<string>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
+        await _primary.Received(1).GetPlaceDetailsAsync("place-1", null, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task GetPlaceDetails_ForwardsSessionTokenToProviders()
+    {
+        // Arrange
+        _cache.GetPlaceDetailsAsync("place-1", "session-1", CancellationToken.None).Returns((Place?)null);
+        _primary.GetPlaceDetailsAsync("place-1", "session-1", CancellationToken.None).Returns((Place?)null);
+        _secondary.GetPlaceDetailsAsync("place-1", "session-1", CancellationToken.None).Returns(ValidPlace);
+
+        // Act
+        var result = await _placeService.GetPlaceDetails("place-1", "session-1", CancellationToken.None);
+
+        // Assert
+        Assert.Equal(ValidPlace, result);
+        await _secondary.Received(1).GetPlaceDetailsAsync("place-1", "session-1", CancellationToken.None);
     }
 
     [Fact]
     public async Task GetPlaceDetails_AllProvidersMiss_ReturnsNull()
     {
         // Arrange
-        _cache.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns((Place?)null);
-        _primary.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns((Place?)null);
-        _secondary.GetPlaceDetailsAsync("place-1", CancellationToken.None).Returns((Place?)null);
+        _cache.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns((Place?)null);
+        _primary.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns((Place?)null);
+        _secondary.GetPlaceDetailsAsync("place-1", null, CancellationToken.None).Returns((Place?)null);
 
         // Act
-        var result = await _placeService.GetPlaceDetails("place-1", CancellationToken.None);
+        var result = await _placeService.GetPlaceDetails("place-1", null, CancellationToken.None);
 
         // Assert
         Assert.Null(result);

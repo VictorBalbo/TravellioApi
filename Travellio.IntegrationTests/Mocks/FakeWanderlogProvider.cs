@@ -18,7 +18,7 @@ public class FakeWanderlogProvider : IPlaceProvider
         PhoneNumber = "+33 1 99 99 99 99",
     };
 
-    public Task<Place?> GetPlaceDetailsAsync(string placeId, CancellationToken cancellationToken)
+    public Task<Place?> GetPlaceDetailsAsync(string placeId, string? sessionToken, CancellationToken cancellationToken)
         => Task.FromResult<Place?>(FakePlace);
 
     public Task<IEnumerable<AutoComplete>?> GetAutoCompleteAsync(string text, string sessionToken, double lat,

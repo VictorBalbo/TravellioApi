@@ -22,7 +22,8 @@ public class CachedPlaceProvider(ILogger<CachedPlaceProvider> logger, IConnectio
     public string ProviderName { get; } = nameof(CachedPlaceProvider);
     public int Priority { get; } = 0;
 
-    public async Task<Place?> GetPlaceDetailsAsync(string placeId, CancellationToken cancellationToken)
+    public async Task<Place?> GetPlaceDetailsAsync(string placeId, string? sessionToken,
+        CancellationToken cancellationToken)
     {
         if (_redis is null)
         {

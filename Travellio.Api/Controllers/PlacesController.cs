@@ -8,11 +8,13 @@ namespace Travellio.Api.Controllers;
 [Route("Api/[controller]")]
 public class PlacesController(IPlaceService placeService) : ControllerBase
 {
-    // GET: api/places/{id}
+    // GET: api/places/{id}?sessionToken=...
+    // Pass the sessionToken used for the autocomplete the place was picked from, so Google can close the session.
     [HttpGet("{id}")]
-    public async Task<ActionResult<Place>> GetPlace(string id, CancellationToken cancellationToken)
+    public async Task<ActionResult<Place>> GetPlace(string id, [FromQuery] string? sessionToken,
+        CancellationToken cancellationToken)
     {
-        var place = await placeService.GetPlaceDetails(id, cancellationToken);
+        var place = await placeService.GetPlaceDetails(id, sessionToken, cancellationToken);
         if (place == null)
         {
             return NotFound();

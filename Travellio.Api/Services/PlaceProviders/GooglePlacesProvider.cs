@@ -24,11 +24,19 @@ public class GooglePlacesProvider(
     public string ProviderName { get; } = nameof(GooglePlacesProvider);
     public int Priority { get; } = 2;
 
-    public async Task<Place?> GetPlaceDetailsAsync(string placeId, CancellationToken cancellationToken)
+    public async Task<Place?> GetPlaceDetailsAsync(string placeId, string? sessionToken,
+        CancellationToken cancellationToken)
     {
         var apiKey = GetApiKey();
 
-        var request = new HttpRequestMessage(HttpMethod.Get, $"{BaseUrl}/places/{placeId}");
+        var url = $"{BaseUrl}/places/{placeId}";
+        if (!string.IsNullOrEmpty(sessionToken))
+        {
+            // Closes the autocomplete session: the session's autocomplete requests are then not billed.
+            url += $"?sessionToken={Uri.EscapeDataString(sessionToken)}";
+        }
+
+        var request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Add("X-Goog-Api-Key", apiKey);
         request.Headers.Add("X-Goog-FieldMask", DetailsFieldMask);
 

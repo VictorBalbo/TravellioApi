@@ -16,13 +16,14 @@ public class PlaceService(
             .OrderBy(p => p.Priority)
             .ToArray();
 
-    public async Task<Place?> GetPlaceDetails(string placeId, CancellationToken cancellationToken)
+    public async Task<Place?> GetPlaceDetails(string placeId, string? sessionToken,
+        CancellationToken cancellationToken)
     {
         foreach (var provider in _providers)
         {
             try
             {
-                var place = await provider.GetPlaceDetailsAsync(placeId, cancellationToken);
+                var place = await provider.GetPlaceDetailsAsync(placeId, sessionToken, cancellationToken);
                 if (place == null) continue;
 
                 diagnosticContext.Set("ProviderHit", provider.ProviderName);
