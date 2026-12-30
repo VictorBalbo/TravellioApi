@@ -199,7 +199,8 @@ public class PlaceServiceTests
 
         // Assert
         await _cache.DidNotReceive()
-            .SetAutoCompleteAsync(Arg.Any<IEnumerable<AutoComplete>>(), Arg.Any<string>(), Arg.Any<string>(),
+            .SetAutoCompleteAsync(Arg.Any<IEnumerable<AutoComplete>>(), Arg.Any<string>(), Arg.Any<double>(),
+                Arg.Any<double>(), Arg.Any<double>(), Arg.Any<string>(), Arg.Any<string>(),
                 Arg.Any<CancellationToken>());
     }
 
@@ -219,7 +220,8 @@ public class PlaceServiceTests
         // Assert
         Assert.Equal(AutoCompleteResults, result);
         await _cache.Received(1)
-            .SetAutoCompleteAsync(Arg.Any<IEnumerable<AutoComplete>>(), "paris", "en", Arg.Any<CancellationToken>());
+            .SetAutoCompleteAsync(Arg.Any<IEnumerable<AutoComplete>>(), "paris", 0, 0, 0, "en", "",
+                Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -240,7 +242,8 @@ public class PlaceServiceTests
         // Assert
         Assert.Equal(AutoCompleteResults, result);
         await _cache.Received(1)
-            .SetAutoCompleteAsync(Arg.Any<IEnumerable<AutoComplete>>(), "paris", "en", Arg.Any<CancellationToken>());
+            .SetAutoCompleteAsync(Arg.Any<IEnumerable<AutoComplete>>(), "paris", 0, 0, 0, "en", "",
+                Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -280,7 +283,8 @@ public class PlaceServiceTests
         // Assert
         Assert.Null(result);
         await _cache.DidNotReceive()
-            .SetAutoCompleteAsync(Arg.Any<IEnumerable<AutoComplete>>(), Arg.Any<string>(), Arg.Any<string>(),
+            .SetAutoCompleteAsync(Arg.Any<IEnumerable<AutoComplete>>(), Arg.Any<string>(), Arg.Any<double>(),
+                Arg.Any<double>(), Arg.Any<double>(), Arg.Any<string>(), Arg.Any<string>(),
                 Arg.Any<CancellationToken>());
     }
 }

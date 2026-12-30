@@ -95,7 +95,7 @@ Providers, in priority order:
 
 1. `CachedPlaceProvider` (Priority 0, Redis, `ICachedPlaceProvider`):
    - Place details: key `place:{placeId}`, TTL 7 days + 0–7 days jitter. 3-second operation timeout; silently degrades on failure.
-   - Autocomplete: key `autocomplete:{language}:{text.ToLower()}`, TTL 30 min + 0–30 min jitter.
+   - Autocomplete: key `autocomplete:v2:{language}:{locationTypes}:{area}:{text}` built by `CachedPlaceProvider.BuildAutoCompleteKey`, TTL 60 min + 0–60 min jitter. Text is trimmed/lowercased with whitespace collapsed; `locationType` is split, lowercased, deduped and sorted. `area` is `global` when lat/lng are both 0, otherwise `{step}:{lat}:{lng}` with the center snapped to a grid whose step depends on the radius tier (≤2 km → 0.01°, ≤10 km → 0.05°, ≤50 km → 0.2°, else 1°), formatted with invariant culture. Bump the `v2` prefix whenever the key layout changes.
    - No-op (returns `null`/`false` without touching Redis) when `ConnectionStrings:Redis` is absent, since `IConnectionMultiplexer` is then unregistered and injected as `null`.
 2. `WanderlogProvider` (Priority 1, external, `IPlaceProvider`):
    - Place details: fires details + metadata HTTP calls in parallel via `Task.WhenAll`, merges into `Place`.
@@ -211,7 +211,9 @@ xUnit + NSubstitute. `PlaceServiceTests` tests `PlaceService` in isolation by mo
 - All providers miss/throw: returns `null`, cache is not written
 - `GetAutoComplete`: same cache/fallback matrix as place details
 
-Not covered here (by design, to keep the mocking surface small): `WanderlogProvider`, `GooglePlacesProvider`, and `CachedPlaceProvider` have no dedicated unit tests of their own — they're only exercised as mocked `IPlaceProvider`/`ICachedPlaceProvider` substitutes.
+`AutoCompleteCacheKeyTests` covers `CachedPlaceProvider.BuildAutoCompleteKey` (city/radius-tier/locationType separation, normalization, invariant-culture formatting).
+
+Not covered here (by design, to keep the mocking surface small): `WanderlogProvider`, `GooglePlacesProvider`, and `CachedPlaceProvider` have no dedicated unit tests of their own (apart from the key builder above) — they're only exercised as mocked `IPlaceProvider`/`ICachedPlaceProvider` substitutes.
 
 ### Travellio.IntegrationTests
 

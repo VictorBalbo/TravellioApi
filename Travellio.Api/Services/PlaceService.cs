@@ -69,7 +69,8 @@ public class PlaceService(
                 var autoCompleteArray = autoComplete.ToArray();
                 if (provider.ProviderName != cachedProvider.ProviderName)
                 {
-                    await cachedProvider.SetAutoCompleteAsync(autoCompleteArray, text, language, cancellationToken);
+                    await cachedProvider.SetAutoCompleteAsync(autoCompleteArray, text, lat, lng, radius, language,
+                        locationType, cancellationToken);
                 }
 
                 diagnosticContext.Set("ProviderHit", provider.ProviderName);

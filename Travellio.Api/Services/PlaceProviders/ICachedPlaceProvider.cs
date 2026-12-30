@@ -9,6 +9,10 @@ public interface ICachedPlaceProvider : IPlaceProvider
     Task<bool> SetAutoCompleteAsync(
         IEnumerable<AutoComplete> autoCompletes,
         string text,
+        double lat,
+        double lng,
+        double radius,
         string language,
+        string locationType,
         CancellationToken cancellationToken);
 }
